@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "./animations.css";
+
+@theme inline {
+  --font-sans: var(--font-quicksand), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-quicksand-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --color-background: oklch(0.98 0.002 240);
+  --color-foreground: oklch(0.15 0.02 240);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.15 0.02 240);
+  --color-popover: oklch(1 0 0);
+  --color-popover-foreground: oklch(0.15 0.02 240);
+  --color-primary: #062963;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: oklch(0.97 0.01 240);
+  --color-secondary-foreground: oklch(0.2 0.02 240);
+  --color-muted: oklch(0.96 0.005 240);
+  --color-muted-foreground: oklch(0.5 0.02 240);
+  --color-accent: oklch(0.97 0.01 240);
+  --color-accent-foreground: oklch(0.2 0.02 240);
+  --color-destructive: oklch(0.577 0.245 27.325);
+  --color-destructive-foreground: oklch(0.98 0 0);
+  --color-border: oklch(0.9 0.01 240);
+  --color-input: oklch(0.9 0.01 240);
+  --color-ring: #062963;
+  --color-primary-navy: #062963;
+  --color-primary-navy-dark: #041d45;
+  --color-button-gold: #FBAC1A;
+  --color-button-gold-hover: #e09b18;
+  --color-card-bg: #F8F8F8;
+  --color-navbar-bg: #F6F3EE;
+  --color-navbar-hover: #e8e4de;
+  --radius: 0.75rem;
+  --radius-4xl: 2rem;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+}
+
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+
+@keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+}
+
+/*
+ * CMS page block flow.
+ *
+ * Blocks on CMS pages render as standalone <section>s, each with its own
+ * `py-16 md:py-20 lg:py-24` padding (`cms-block-section`). Stacked adjacently
+ * that doubles the rhythm (192px between blocks at lg). Pull each following
+ * padded block up by one padding step so neighbouring blocks sit one rhythm
+ * apart, while the first block's top spacing, the last block's bottom spacing
+ * and every background band stay exactly as authored.
+ *
+ * Both siblings must be padded sections, so full-bleed blocks without their
+ * own padding (hero, comparison table) keep their natural spacing.
+ */
+.cms-page-flow > .cms-block-section + .cms-block-section {
+  margin-top: -4rem;
+}
+
+@media (min-width: 768px) {
+  .cms-page-flow > .cms-block-section + .cms-block-section {
+    margin-top: -5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cms-page-flow > .cms-block-section + .cms-block-section {
+    margin-top: -6rem;
+  }
+}
+
+/* Government dots background. */
+.gov-dots {
+  background-color: var(--color-background);
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--color-foreground) 6%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+}
+
+/* Hide scrollbar while keeping scroll functionality. */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Skip-to-content link — visible only when focused. */
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  transition: top 0.2s ease;
+}
+.skip-to-content:focus,
+.skip-to-content:focus-visible {
+  top: 1rem;
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}

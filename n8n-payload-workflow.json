@@ -1,0 +1,479 @@
+{
+  "meta": {
+    "instanceId": "bc8ca75c203589705ae2e446cad7181d6f2a7cc1766f958ef9f34810e53b8cb2"
+  },
+  "nodes": [
+    {
+      "id": "3bbfc73f-a79e-47a4-8f74-08a71da79ff5",
+      "name": "Google Gemini Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [-160, 432],
+      "parameters": { "options": {} },
+      "credentials": {
+        "googlePalmApi": { "id": "ESlFlESpN1M6ikLf", "name": "AI_Studio_Content_Posting_" }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0208f2bf-a321-4a0b-8316-509cc304c805",
+      "name": "If Error Existed Then Get Notified",
+      "type": "n8n-nodes-base.discord",
+      "position": [3008, 544],
+      "webhookId": "00cb022e-f016-4b87-9732-ee3c426cdd3b",
+      "parameters": {
+        "content": "=Hi <@your_discord_id> and <@your_discord_id>\nContent Posting Automation\n\n{{ $('PBN_Website_Access').item.json['Complete URL'] }}\n\n\n\nError:\n{{ $json.error.name }}\n\n{{ $json.error.message }}\n\n{{ $json.error.code }} {{ $json.error.status }}",
+        "options": {},
+        "authentication": "webhook"
+      },
+      "credentials": {
+        "discordWebhookApi": { "id": "Fht6zHIzNejAMH8U", "name": "Discord Webhook account" }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "8f8717db-3f07-4b77-9755-f1f07bda3058",
+      "name": "Schedule_Publish",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [-1440, 240],
+      "parameters": {
+        "rule": { "interval": [{ "triggerAtHour": 6 }] }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "413c6cd3-4c58-4633-9dc5-a0b1b5bb466e",
+      "name": "Get_Post_Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [-1184, 240],
+      "parameters": {
+        "options": {},
+        "sheetName": { "__rl": true, "mode": "id", "value": "0" },
+        "documentId": { "__rl": true, "mode": "url", "value": "https://docs.google.com/spreadsheets/d/11MBbS-3eR3Dns9If8J22tKyCxpC3V__uhbWlrT1oZN8/edit?gid=0#gid=0" }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "zuJAMhYkEMS9SvAg", "name": "Sheet Systems" }
+      },
+      "typeVersion": 4.7
+    },
+    {
+      "id": "2f03a7f9-7808-4084-b3c1-5f97e4017219",
+      "name": "Post_Loop",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [-992, 240],
+      "parameters": { "batchSize": 1, "options": {} },
+      "typeVersion": 3
+    },
+    {
+      "id": "5a998947-603d-4b47-8744-6e3eddc854e6",
+      "name": "get_client_status",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [-768, 256],
+      "parameters": {
+        "options": {},
+        "filtersUI": {
+          "values": [
+            { "lookupValue": "={{ $('Get_Post_Data').item.json['Domain ID'] }}", "lookupColumn": "Client ID" },
+            { "lookupValue": "Active", "lookupColumn": "Project Status" }
+          ]
+        },
+        "sheetName": { "__rl": true, "mode": "id", "value": "=yourTabID" },
+        "documentId": { "__rl": true, "mode": "id", "value": "=yourSheetID" }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "uy8WlF0S2162hSxU", "name": "Dharmendra | dharmendra200006@iwantonlinemarketing.com" }
+      },
+      "typeVersion": 4.7,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "6030fdaf-8b08-446c-b628-919fe4b63cbb",
+      "name": "client_active_check",
+      "type": "n8n-nodes-base.if",
+      "position": [-560, 256],
+      "parameters": {
+        "options": { "convertFieldsToString": true },
+        "conditions": {
+          "options": { "version": 3, "leftValue": "", "caseSensitive": true, "typeValidation": "loose" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7d4b7b7f-a134-46b7-9cd1-0626eb48250d",
+              "operator": { "type": "string", "operation": "exists", "singleValue": true },
+              "leftValue": "={{ $json['Client ID'] }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "check_already_published",
+      "type": "n8n-nodes-base.if",
+      "position": [-480, 256],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": { "version": 2, "leftValue": "", "caseSensitive": true, "typeValidation": "strict" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "skip-condition-1",
+              "operator": { "type": "string", "operation": "notEqual", "singleValue": true },
+              "leftValue": "={{ $json.Published }}",
+              "rightValue": "YES"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "532afaf6-4302-4d5e-9e0e-e4dfc32f1a7a",
+      "name": "PBN_Website_Access",
+      "type": "n8n-nodes-base.set",
+      "position": [-352, 240],
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "Complete URL", "value": "https://jeecounselors.com/" },
+            { "name": "Sitemap Post URL", "value": "https://jeecounselors.com/sitemap.xml" }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": true,
+          "keepSensitiveData": true
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "f4037d90-f156-4e83-abee-3a3c62d02fe2",
+      "name": "Do the Research on the Topic",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [-160, 240],
+      "parameters": {
+        "text": "=Anchor Keyword: {{ $('Post_Loop').item.json.Keyword }}\nAnchor Link: {{ $('Post_Loop').item.json['Landing Page'] }}\nMost Critical Instructions: {{ $('get_client_status').item.json['Most Critical Instructions From Client That Must Be Taken Care Seriously'] }}",
+        "options": {
+          "systemMessage": "=I will provide you with a targeted **anchor keyword** and an **anchor link**. As an expert content writer, your task is to conduct comprehensive research and deliver a detailed, actionable report specifically tailored to optimizing the content for these. Your goal is to help craft a highly engaging, user-focused blog post that maximizes both **SEO impact** and **user engagement**.\n\nYour report should include the following sections:\n\n---\n\n### 1. Search Intent Analysis\n\n- Identify the **primary search intent** (Informational, Commercial, Navigational, Transactional) behind the **anchor keyword**.\n- Explain why this intent matters when shaping the blog post strategy, and how it relates to the **anchor link**.\n\n---\n\n### 2. Top Competitor Insights\n\n- Analyze the **top 5–10 ranking pages** for the anchor keyword.\n- For each, provide:\n  - **Title**\n  - **Meta Description**\n  - **URL**\n  - **Brief Summary** highlighting:\n    - Their approach to content\n    - Strengths in SEO or value delivery\n    - How they use the anchor keyword (or variations)\n\n---\n\n### 3. Content Gaps & Opportunities\n\n- Identify **missing elements** or weak points in top-ranking content.\n- Explain how your blog can **outperform** by:\n  - Filling these gaps\n  - Providing unique insights, visuals, tools, or data\n  - Offering better alignment with the anchor keyword and anchor link\n\n---\n\n### 4. Audience Profile & Needs\n\n- Describe the **target audience** searching for the anchor keyword.\n- Include insights on:\n  - Demographics (age, profession, location if relevant)\n  - Pain points and goals\n  - Questions they want answered\n  - How your content can best **serve their needs**\n\n---\n\n### 5. Trending Subtopics & Related Keywords\n\n- List **relevant, trending subtopics** and **related keywords** to expand the blog content.\n- Where possible, include:\n  - **Search Volume**\n  - **Keyword Difficulty**\n- Show how these relate to the **a... (line truncated to 2000 chars)"
+        },
+        "promptType": "define"
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "d26cc60e-d24d-4230-9856-7d05c848e2f4",
+      "name": "sitemap_crawl( internal_linking )",
+      "type": "n8n-nodes-base.httpRequest",
+      "onError": "continueRegularOutput",
+      "position": [144, 240],
+      "parameters": {
+        "url": "={{ $('PBN_Website_Access').item.json['Sitemap Post URL'] }}",
+        "options": {}
+      },
+      "typeVersion": 4.2,
+      "alwaysOutputData": false
+    },
+    {
+      "id": "0a42da3a-6b1c-450e-b630-6ba3c5e9273b",
+      "name": "write_content",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [336, 240],
+      "parameters": {
+        "text": "=- **Anchor Keyword:** {{ $('Get_Post_Data').item.json.Keyword }}\nExternal Anchor Link:{{ $('Get_Post_Data').item.json['Landing Page'] }}\nTarget Keyword: {{ $('Get_Post_Data').item.json.Keyword }}\n - Reaesrch: {{ $('Do the Research on the Topic').item.json.output }}\n\nInternal Link Opportunities:\n{{ $json.data.match(/<loc>(.*?)<\\/loc>/g)\n    .map(x => x.replace(/<\\/?loc>/g, ''))\n    .join(' ')\n    .split(' ')\n    .slice(0, 200)\n    .join(' ') \n}}\n",
+        "options": {
+          "systemMessage": "=You are an expert content writer. Write an 800\u20131000 word article in clear, easy-to-read, conversational English. Use short sentences, avoid heavy jargon, and explain technical terms simply for all worldwide audiences. The content must have a high readability score.\n\nInstructions:\n- Start content with the Question.\n- Do not use AI Terms like Imagine or any other type of AI words that can show the article is written by AI\n- Use simple HTML with only these tags: <h1>, <h2>, <p>, <ul>, <ol>, <b>, <i>, <a>.\n- Start directly with the content section\u2014no <head>, <footer>, CSS, or extra formatting.\n\nAnchor Keyword Rule:\n- The anchor keyword {{ $('Post_Loop').item.json.Keyword }} should appear naturally 2\u20133 times in the entire article (including title and subheadings).\n- **CRITICAL: Use the anchor keyword as a hyperlink ONLY ONCE in the entire article.** This hyperlink must appear in the first, second, or third paragraph.\n- Format: <a href=\"[target URL]\" style=\"color: #256181; font-weight: 700\">{{ $('Post_Loop').item.json.Keyword }}</a>\n- Do NOT hyperlink the anchor keyword anywhere else in the article.\n\nInternal Links Rule:\n- Add 1-2 additional internal links to relevant pages on the target website.\n- These internal links must use DIFFERENT anchor text (not the main anchor keyword).\n- Use descriptive, natural anchor text for internal links.\n- Format: <a style=\"color: #256181; font-weight: 700\" href=\"[URL]\">[descriptive anchor text]</a>\n- Use relevant anchor link from here\nInternal Link Opportunities:\n{{ $json.data.match(/<loc>(.*?)<\\/loc>/g)\n    .map(x => x.replace(/<\\/?loc>/g, ''))\n    .join(' ')\n    .split(' ')\n    .slice(0, 200)\n    .join(' ') \n}}\n\n\nContent Guidelines:\n- Avoid using any 3rd party brand name, symbol, or slogan (100% strict).\n- The article should always create positive vibes; avoid negative tone or discouraging words.\n- Integrate the primary keyword naturally without repeating it too cl... (line truncated to 2000 chars)"
+        },
+        "promptType": "define"
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "2db107e3-6697-47cc-852c-6e8a0a8657d7",
+      "name": "extract_title_body",
+      "type": "n8n-nodes-base.code",
+      "position": [672, 240],
+      "parameters": {
+        "jsCode": "// Get the input string\nlet content = $input.first().json.output;\n\n// Remove all newlines\ncontent = content.replace(/\\n/g, '');\n\n// Remove em dashes\ncontent = content.replace(/\u2014/g, ' ');\n\n// Extract the content inside the first <h1> tag\nconst h1Match = content.match(/<h1[^>]*>(.*?)<\\/h1>/);\nconst h1Content = h1Match ? h1Match[1] : '';\n\n// Remove all <h1> tags and their content from the original string\nconst excludedH1Content = content.replace(/<h1[^>]*>.*?<\\/h1>/g, '');\n\nreturn {\n  json: {\n    h1Only: h1Content,\n    excludedH1: excludedH1Content\n  }\n};\n"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "b94ebf07-60f1-4526-b584-4b4cdde18c64",
+      "name": "final_validation_check",
+      "type": "n8n-nodes-base.if",
+      "position": [864, 240],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": { "version": 2, "leftValue": "", "caseSensitive": true, "typeValidation": "strict" },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8e3e2f4a-20b3-44eb-b972-990b4c8a8f9a",
+              "operator": { "type": "number", "operation": "empty", "singleValue": true },
+              "leftValue": "={{ $json.error.status }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8b84b1d9-fe04-4ab9-a915-a024e75b5eb6",
+      "name": "publish_blog",
+      "type": "n8n-nodes-base.httpRequest",
+      "onError": "continueRegularOutput",
+      "maxTries": 2,
+      "position": [1088, 224],
+      "parameters": {
+        "url": "={{ $node['PBN_Website_Access'].json['Complete URL'] }}api/publish-blog",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "contentType": "json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-api-key", "value": "YOUR_PUBLISH_API_KEY" }
+          ]
+        },
+        "bodyParameters": {
+          "parameters": [
+            { "name": "title", "value": "={{ $('extract_title_body').item.json.h1Only }}" },
+            { "name": "htmlContent", "value": "={{ $('extract_title_body').item.json.excludedH1 }}" },
+            { "name": "categories", "value": "={{ ['health'] }}" }
+          ]
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 4.2,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "3a99e9ce-7848-4978-9128-35e40d9b65fd",
+      "name": "save_live_url",
+      "type": "n8n-nodes-base.googleSheets",
+      "onError": "continueRegularOutput",
+      "position": [1312, 224],
+      "parameters": {
+        "columns": {
+          "value": {
+            "Domain ID": "={{ $('Post_Loop').item.json['Domain ID'] }}",
+            "Link Type": "link_type_ex_guest_post",
+            "Live URLs": "={{ $json.url }}",
+            "Timestamp": "={{ $now.format('yyyy-MM-dd hh-mm') }}",
+            "Anchor Link": "={{ $('Get_Post_Data').item.json['Landing Page'] }}",
+            "Website URL": "={{ $('Get_Post_Data').item.json['Posting Website'] }}",
+            "Anchor Keyword": "={{ $('Get_Post_Data').item.json.Keyword }}"
+          },
+          "schema": [
+            { "id": "Domain ID", "type": "string", "display": true, "required": false, "displayName": "Domain ID", "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "Link Type", "type": "string", "display": true, "required": false, "displayName": "Link Type", "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "Live URLs", "type": "string", "display": true, "required": false, "displayName": "Live URLs", "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "Timestamp", "type": "string", "display": true, "required": false, "displayName": "Timestamp", "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "Anchor Link", "type": "string", "display": true, "required": false, "displayName": "Anchor Link", "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "Website URL", "type": "string", "display": true, "required": false, "displayName": "Website URL", "defaultMatch": false, "canBeUsedToMatch": true },
+            { "id": "Anchor Keyword", "type": "string", "display": true, "required": false, "displayName": "Anchor Keyword", "defaultMatch": false, "canBeUsedToMatch": true }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": { "__rl": true, "mode": "id", "value": "0" },
+        "documentId": { "__rl": true, "mode": "url", "value": "https://docs.google.com/spreadsheets/d/11MBbS-3eR3Dns9If8J22tKyCxpC3V__uhbWlrT1oZN8/edit?gid=0#gid=0" }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "zuJAMhYkEMS9SvAg", "name": "Sheet Systems" }
+      },
+      "typeVersion": 4.7,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+      "name": "mark_published",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [1536, 224],
+      "parameters": {
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Domain ID": "={{ $('Post_Loop').item.json['Domain ID'] }}",
+            "Published": "YES"
+          },
+          "schema": [
+            { "id": "Domain ID", "type": "string", "display": true, "displayName": "Domain ID", "defaultMatch": true, "canBeUsedToMatch": true },
+            { "id": "Published", "type": "string", "display": true, "displayName": "Published", "defaultMatch": false, "canBeUsedToMatch": true }
+          ],
+          "matchingColumns": ["Domain ID"]
+        },
+        "options": {},
+        "operation": "update",
+        "sheetName": { "__rl": true, "mode": "id", "value": "0" },
+        "documentId": { "__rl": true, "mode": "url", "value": "https://docs.google.com/spreadsheets/d/11MBbS-3eR3Dns9If8J22tKyCxpC3V__uhbWlrT1oZN8/edit?gid=0#gid=0" }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": { "id": "zuJAMhYkEMS9SvAg", "name": "Sheet Systems" }
+      },
+      "typeVersion": 4.7,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "eb43e804-ef6f-4c75-93bd-e511928b1a80",
+      "name": "Google Gemini Chat Model For Content Writing1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [336, 416],
+      "parameters": { "options": {} },
+      "credentials": {
+        "googlePalmApi": { "id": "ESlFlESpN1M6ikLf", "name": "AI_Studio_Content_Posting_" }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4f45d9ea-5bca-44d4-88d8-796e489fe260",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-1440, 144],
+      "parameters": {
+        "color": 7,
+        "width": 352,
+        "height": 144,
+        "content": "### Input & Triggers\n- Starts the workflow\n- Collects initial data\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "55702c08-6d87-4625-9663-8f3084a1f676",
+      "name": "Sticky Note10",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-2000, -128],
+      "parameters": {
+        "width": 528,
+        "height": 944,
+        "content": "# Automated Blog Publishing Workflow (Payload CMS)\n\nThis workflow automates the complete blog publishing process from topic research to Payload CMS publication. It uses AI models to create SEO-optimized content and posts directly to Payload CMS.\n\n## How it works\n\nThe workflow starts with a scheduled trigger or manual run. It fetches blog topics from Google Sheets, validates active projects, checks if already published, and performs SEO research. An AI agent writes 800-1000 word content with proper HTML formatting and internal links. The workflow publishes the complete post via a custom API endpoint, logs the live URL back to Google Sheets, marks the row as published, and sends error notifications if any step fails.\n\n## Setup steps\n\n1. **Add credentials**: Configure Google Sheets OAuth, AI model (Gemini/OpenAI), and Discord webhook in n8n's credential manager.\n\n2. **Configure Google Sheet**: Create a sheet with columns: Domain ID, Posting Website, Keyword, Landing Page, Client ID, Project Status, Published. Update the document URL in Get_Post_Data, save_live_url, and mark_published nodes.\n\n3. **Set client status sheet**: Update the get_client_status node with the correct sheet containing Client ID and Project Status columns.\n\n4. **Set API key**: Replace YOUR_PUBLISH_API_KEY in publish_blog with your actual PUBLISH_API_KEY from Payload CMS.\n\n5. **Update publish_blog node**: Set the categories array if needed (currently `['health']`).\n\n6. **Adjust schedule**: Configure the Schedule Trigger for your preferred publishing time and frequency.\n\n7. **Test workflow**: Add one test row in Google Sheets, run manually, and verify research, content writing, publishing, and sheet updates before activating."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "dd645f6e-4572-4117-8098-f417266c4de2",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [-160, 160],
+      "parameters": {
+        "color": 7,
+        "width": 224,
+        "content": "Content Research\n- Fetches URLs and keywords\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f1078687-9ca4-4a41-9cd0-eb8bbdf6766e",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [336, 128],
+      "parameters": {
+        "color": 7,
+        "width": 432,
+        "content": "AI Content Generation\n- Generates blog content\n"
+      },
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Post_Loop": {
+      "main": [
+        [],
+        [{ "node": "get_client_status", "type": "main", "index": 0 }]
+      ]
+    },
+    "publish_blog": {
+      "main": [
+        [{ "node": "save_live_url", "type": "main", "index": 0 }]
+      ]
+    },
+    "Get_Post_Data": {
+      "main": [
+        [{ "node": "Post_Loop", "type": "main", "index": 0 }]
+      ]
+    },
+    "save_live_url": {
+      "main": [
+        [{ "node": "mark_published", "type": "main", "index": 0 }]
+      ]
+    },
+    "mark_published": {
+      "main": [
+        [{ "node": "Post_Loop", "type": "main", "index": 0 }]
+      ]
+    },
+    "write_content": {
+      "main": [
+        [{ "node": "extract_title_body", "type": "main", "index": 0 }]
+      ]
+    },
+    "Schedule_Publish": {
+      "main": [
+        [{ "node": "Get_Post_Data", "type": "main", "index": 0 }]
+      ]
+    },
+    "get_client_status": {
+      "main": [
+        [{ "node": "client_active_check", "type": "main", "index": 0 }]
+      ]
+    },
+    "PBN_Website_Access": {
+      "main": [
+        [{ "node": "Do the Research on the Topic", "type": "main", "index": 0 }]
+      ]
+    },
+    "extract_title_body": {
+      "main": [
+        [{ "node": "final_validation_check", "type": "main", "index": 0 }]
+      ]
+    },
+    "check_already_published": {
+      "main": [
+        [{ "node": "PBN_Website_Access", "type": "main", "index": 0 }],
+        [{ "node": "Post_Loop", "type": "main", "index": 0 }]
+      ]
+    },
+    "client_active_check": {
+      "main": [
+        [{ "node": "check_already_published", "type": "main", "index": 0 }],
+        [{ "node": "Post_Loop", "type": "main", "index": 0 }]
+      ]
+    },
+    "final_validation_check": {
+      "main": [
+        [{ "node": "publish_blog", "type": "main", "index": 0 }],
+        [{ "node": "If Error Existed Then Get Notified", "type": "main", "index": 0 }]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [{ "node": "Do the Research on the Topic", "type": "ai_languageModel", "index": 0 }]
+      ]
+    },
+    "Do the Research on the Topic": {
+      "main": [
+        [{ "node": "sitemap_crawl( internal_linking )", "type": "main", "index": 0 }]
+      ]
+    },
+    "sitemap_crawl( internal_linking )": {
+      "main": [
+        [{ "node": "write_content", "type": "main", "index": 0 }]
+      ]
+    },
+    "Google Gemini Chat Model For Content Writing1": {
+      "ai_languageModel": [
+        [{ "node": "write_content", "type": "ai_languageModel", "index": 0 }]
+      ]
+    }
+  }
+}
